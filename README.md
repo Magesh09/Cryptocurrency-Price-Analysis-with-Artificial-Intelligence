@@ -1,383 +1,63 @@
-# Cryptocurrency Price Analysis with Artificial Intelligence
+# Cryptocurrency trading and price analysis
 
-## Complete Project Setup, Reset and Testing Guide
+**A Django learning project that simulates buying and selling cryptocurrency, and charts price trends.**
 
----
+No real money, coins or exchanges are involved. All trades are simulated.
 
-## 1. Stop Django Server
+## What it does
 
-Press:
+The app has three kinds of user:
+
+| Role | What they can do |
+| :-- | :-- |
+| Admin | Approve accounts, change coin prices and view the ledger |
+| Agent | Buy coins from the platform, sell to customers and view the ledger |
+| Customer | Buy coins from an agent, view past purchases and run price analysis |
+
+Every customer purchase is written to a simple ledger table. It is a database record, not a real blockchain.
+
+## Price analysis
+
+The analysis page reads a file of daily prices, scales the values and compares two simple ways of estimating the next price:
+
+- **Standard average:** the mean of the last 100 days
+- **Exponential average:** recent days count more than older ones
+
+It draws both against the real prices and reports the error of each. The code also prepares training batches for an LSTM neural network, but the network itself is not built yet. The sample files are historical stock prices, used as test data.
+
+## Built with
+
+Python, Django 2.1, SQLite, pandas, NumPy, scikit-learn, Matplotlib, Bootstrap
+
+## Run it
+
+The file paths are written for Windows.
+
+1. Download and unzip `cryptobitcoin.zip`.
+2. Install the packages:
 
 ```text
-Ctrl + C
+pip install django pandas numpy scikit-learn matplotlib
 ```
 
----
+3. In the folder that contains `manage.py`, run:
 
-## 2. Reset Database
-
-```bash
-rm db.sqlite3
-
-find users/migrations -type f ! -name "__init__.py" -delete
-find agents/migrations -type f ! -name "__init__.py" -delete
-find admins/migrations -type f ! -name "__init__.py" -delete
-
-python manage.py makemigrations users
-python manage.py makemigrations agents
-python manage.py makemigrations admins
-
+```text
 python manage.py migrate
-```
-
----
-
-## 3. Insert Default Cryptocurrency Data
-
-Open Django Shell:
-
-```bash
-python manage.py shell
-```
-
-Paste the following:
-
-```python
-from admins.models import cryptcurrencyratemodel
-
-cryptcurrencyratemodel.objects.create(
-    currencytype='Bitcoin',
-    doller=8152.5,
-    rupee=680000,
-    originalprice=8152.5
-)
-
-cryptcurrencyratemodel.objects.create(
-    currencytype='Etherium',
-    doller=173.27,
-    rupee=14500,
-    originalprice=173.27
-)
-
-cryptcurrencyratemodel.objects.create(
-    currencytype='Ripple',
-    doller=0.243036,
-    rupee=20,
-    originalprice=0.243036
-)
-
-cryptcurrencyratemodel.objects.all()
-
-exit()
-```
-
-Expected Output:
-
-```text
-<QuerySet [
-<cryptcurrencyratemodel: Bitcoin>,
-<cryptcurrencyratemodel: Etherium>,
-<cryptcurrencyratemodel: Ripple>
-]>
-```
-
----
-
-## 4. Start Project
-
-```bash
 python manage.py runserver
 ```
 
-Open:
+4. Open `http://127.0.0.1:8000`.
 
-```text
-http://127.0.0.1:8000/
-```
+The project was written for Django 2.1, so newer versions may need small changes.
 
----
+## Use it for learning only
 
-# Testing Flow
+This is a demo, not a secure app. It has a fixed admin login, stores passwords and card details as plain text, and runs in debug mode. Never enter real personal or card details, and do not put it online as it is.
 
-## 5. Register User
+## What I would improve next
 
-Click:
-
-```text
-Users
-```
-
-Register:
-
-```text
-Name     : Magesh
-Email    : magesh@test.com
-Password : 123456
-```
-
----
-
-## 6. Register Agent
-
-Click:
-
-```text
-Agents
-```
-
-Register:
-
-```text
-Name     : Shanthi
-Email    : shanthi@test.com
-Password : 123456
-```
-
----
-
-## 7. Login as Admin
-
-```text
-Username : admin
-Password : admin
-```
-
----
-
-## 8. Activate User
-
-```text
-Admin
-↓
-Users
-↓
-Activate Magesh
-```
-
----
-
-## 9. Activate Agent
-
-```text
-Admin
-↓
-Agents
-↓
-Activate Shanthi
-```
-
----
-
-## 10. Login as Agent
-
-```text
-Email    : agent@test.com
-Password : 123456
-```
-
----
-
-## 11. Agent Buy Cryptocurrency
-
-```text
-Buy
-↓
-Bitcoin
-↓
-Quantity = 10
-↓
-Buy
-```
-
-Expected:
-
-```text
-Agent successfully purchases cryptocurrency.
-```
-
----
-
-## 12. Verify Agent Inventory
-
-Open:
-
-```text
-BitBucket
-```
-
-Expected:
-
-```text
-Purchased Cryptocurrency
-Agent Holdings
-Available Quantity
-```
-
----
-
-## 13. Verify Agent Ledger
-
-Open:
-
-```text
-Block Bucket
-```
-
-Expected:
-
-```text
-Blockchain Ledger Entries
-Transaction History
-```
-
----
-
-## 14. Login as User
-
-```text
-Email    : magesh@test.com
-Password : 123456
-```
-
----
-
-## 15. User Start Trading
-
-```text
-Start Trading
-↓
-Bitcoin
-↓
-Quantity = 1
-↓
-Buy
-```
-
-Expected:
-
-```text
-Purchase Successful
-```
-
----
-
-## 16. Verify User Wallet
-
-Open:
-
-```text
-BitBucket
-```
-
-Expected:
-
-```text
-Owned Coins
-Purchased Coins
-Wallet Holdings
-```
-
----
-
-## 17. Verify Admin Ledger
-
-Login as:
-
-```text
-Username : admin
-Password : admin
-```
-
-Open:
-
-```text
-BitBlock
-```
-
-Expected:
-
-```text
-All Transactions
-Blockchain Ledger Entries
-```
-
----
-
-## 18. Test Prediction Module
-
-Login as User.
-
-Open:
-
-```text
-Prediction
-```
-
-Upload:
-
-```text
-aa.us.txt
-```
-
-Expected:
-
-```text
-Prediction Result
-Analysis Output
-Graph (if implemented)
-```
-
----
-
-
-
-# Demo Flow
-
-```text
-Admin
-↓
-Activate User
-↓
-Activate Agent
-
-Agent
-↓
-Login
-↓
-Buy Bitcoin
-↓
-View Inventory
-
-User
-↓
-Login
-↓
-Start Trading
-↓
-Buy Bitcoin
-↓
-View Wallet
-↓
-Run Prediction
-
-Admin
-↓
-View Ledger
-↓
-Verify Transactions
-```
-
----
-
-# Project Successfully Tested
-
-The project is considered successfully tested when:
-
-* User Registration works
-* Agent Registration works
-* Admin Activation works
-* Agent can buy cryptocurrency
-* User can buy cryptocurrency
-* Wallets are updated
-* Ledger entries are created
-* Prediction module executes successfully
+- Use Django's own accounts, with hashed passwords
+- Remove card storage
+- Build and test the LSTM model, and compare it with the two averages
+- Use real cryptocurrency price data
